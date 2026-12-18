@@ -1,0 +1,74 @@
+name: Commit Node action build
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: "Directory of the action, relative to the repository root."
+        required: false
+        type: string
+        default: "."
+      bot-app-id:
+        description: "GitHub App ID used to commit the build instead of the workflow token."
+        required: false
+        type: string
+      commit-message:
+        description: "The message of the build commit, '[skip ci]' is appended if missing."
+        required: false
+        type: string
+        default: "📦 Update action build"
+    secrets:
+      BOT_APP_PRIVATE_KEY:
+        description: "Private key of the GitHub App used to commit the build."
+        required: false
+
+jobs:
+  commit-build:
+    name: Commit action build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      HAS_BOT_APP: ${{ inputs.bot-app-id != '' && secrets.BOT_APP_PRIVATE_KEY != '' }}
+
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+
+    steps:
+      - name: Create GitHub App token
+        if: env.HAS_BOT_APP == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ inputs.bot-app-id }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download action artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: action-dist
+          path: ${{ inputs.working-directory }}/dist
+
+      - name: Check for repo changes
+        id: changes
+        run: |
+          if [ -n "$(git status --porcelain --untracked-files=all dist)" ]; then
+            echo "changes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changes=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit dist directory
+        if: steps.changes.outputs.changes == 'true'
+        uses: suzuki-shunsuke/commit-action@5eaa5ecce3ffe93d09a85b946dc5136e3713b1b7 # v1.1.0
+        with:
+          commit_message: ${{ contains(inputs.commit-message, '[skip ci]') && inputs.commit-message || format('{0} [skip ci]', inputs.commit-message) }}
+          files: ${{ inputs.working-directory }}/dist/
+          github_token: ${{ steps.app-token.outputs.token || github.token }}
+          fail_on_self_push: false
