@@ -1,0 +1,15 @@
+name: Update Major Release Tag
+
+on:
+  release:
+    types: [published]
+
+concurrency:
+  group: ${{ github.workflow }}
+  queue: max
+
+jobs:
+  run:
+    uses: Friedinger/release-workflow/.github/workflows/action-major-release-tag.yml@d3939006f9832443e8512ca757ec9cd603ac3a6e # v1.2.0
+    permissions:
+      contents: write
