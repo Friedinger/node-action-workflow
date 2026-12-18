@@ -1,0 +1,59 @@
+name: Check and Release
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Check and Release {0}', inputs.version) || 'Check' }}
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version to release (e.g., 1.2.3 or v1.2.3)."
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || (github.event_name == 'workflow_dispatch' && github.run_id) || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint-workflows:
+    uses: Friedinger/configs/.github/workflows/action-lint-workflows.yml@ad998a2cf4dea30096af38b33c2183321b818ae8 # v1.8.0
+
+  codelint:
+    name: Code Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: mise.toml
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run lint
+
+  test:
+    uses: $/.github/workflows/test.yml
+    permissions:
+      contents: write
+
+  release:
+    name: Release
+    if: github.event_name == 'workflow_dispatch'
+    needs: [lint-workflows, codelint, test]
+    uses: Friedinger/release-workflow/.github/workflows/action-release.yml@d3939006f9832443e8512ca757ec9cd603ac3a6e # v1.2.0
+    permissions:
+      contents: write
+    with:
+      version: ${{ inputs.version }}

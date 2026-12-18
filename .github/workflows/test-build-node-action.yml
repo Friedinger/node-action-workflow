@@ -1,0 +1,28 @@
+name: Test build Node action
+
+on:
+  workflow_call:
+
+jobs:
+  build:
+    name: Build
+    uses: $/.github/workflows/action-build-node-action.yml
+    with:
+      working-directory: test/node-action
+      forbid-dist-changes: true
+
+  verify-artifact:
+    name: Verify artifact
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Download action artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: action-dist
+          path: dist
+
+      - name: Require the built action
+        run: test -s dist/index.js

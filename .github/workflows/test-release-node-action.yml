@@ -1,0 +1,108 @@
+name: Test release Node action
+
+on:
+  workflow_call:
+
+jobs:
+  commit-branch:
+    name: Create commit branch
+    if: ${{ !github.event.pull_request.head.repo.fork }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      name: ${{ steps.branch.outputs.name }}
+
+    steps:
+      - name: Create throwaway branch
+        id: branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: test/release-commit-${{ github.run_id }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$GITHUB_SHA"
+          echo "name=$BRANCH" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Release
+    needs: commit-branch
+    uses: $/.github/workflows/action-release-node-action.yml
+    permissions:
+      contents: write
+    with:
+      version: v999999.0.0-test.node.${{ github.event.pull_request.number || github.ref_name }}
+      working-directory: test/node-action
+      commit-branch: ${{ needs.commit-branch.outputs.name }}
+      allow-any-branch: true
+      release-title: Node action {version}
+      commit-message: Build {version}
+
+  release-commit:
+    name: Verify release commit
+    needs: [commit-branch, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Require build, version and message in the commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ needs.commit-branch.outputs.name }}
+          VERSION: 999999.0.0-test.node.${{ github.event.pull_request.number || github.ref_name }}
+        run: |
+          read_file() {
+            gh api "repos/$GITHUB_REPOSITORY/contents/test/node-action/$1?ref=$BRANCH" -H "Accept: application/vnd.github.raw"
+          }
+          read_file dist/index.js > /dev/null
+          [ "$(read_file package.json | jq -r .version)" = "$VERSION" ]
+          [ "$(read_file package-lock.json | jq -r .version)" = "$VERSION" ]
+          [ "$(gh api "repos/$GITHUB_REPOSITORY/commits/$BRANCH" --jq .commit.message)" = "Build $VERSION [skip ci]" ]
+
+  delete-commit-branch:
+    name: Delete commit branch
+    needs: [commit-branch, release, release-commit]
+    if: ${{ always() && needs.commit-branch.outputs.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Delete throwaway branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ needs.commit-branch.outputs.name }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH"
+
+  draft-release:
+    name: Verify draft release
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Require a draft prerelease with the expected title
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUFFIX: ${{ github.event.pull_request.number || github.ref_name }}
+        run: |
+          release="$(gh release view "v999999.0.0-test.node.$SUFFIX" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,name)"
+          jq --exit-status --arg title "Node action 999999.0.0-test.node.$SUFFIX" '.isDraft and .isPrerelease and .name == $title' <<< "$release"
+
+  delete-draft-release:
+    name: Delete draft release
+    needs: draft-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - name: Delete the verified test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUFFIX: ${{ github.event.pull_request.number || github.ref_name }}
+        run: gh release delete "v999999.0.0-test.node.$SUFFIX" --repo "$GITHUB_REPOSITORY" --yes
