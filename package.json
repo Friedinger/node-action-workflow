@@ -1,0 +1,26 @@
+{
+  "name": "node-action-workflow",
+  "description": "Reusable GitHub Actions workflows for building, testing and releasing Node actions.",
+  "keywords": [
+    "node",
+    "action",
+    "workflow"
+  ],
+  "homepage": "https://github.com/Friedinger/node-action-workflow#readme",
+  "bugs": {
+    "url": "https://github.com/Friedinger/node-action-workflow/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Friedinger/node-action-workflow.git"
+  },
+  "license": "MIT",
+  "author": "Friedinger",
+  "scripts": {
+    "lint": "prettier . --check",
+    "fix": "prettier . --write"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}
