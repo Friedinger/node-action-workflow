@@ -27,7 +27,7 @@ jobs:
   release:
     name: Release
     needs: commit-branch
-    uses: $/.github/workflows/action-release-node-action.yml
+    uses: $/.github/workflows/action-release.yml
     permissions:
       contents: write
     with:

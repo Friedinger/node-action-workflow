@@ -6,7 +6,7 @@ on:
 jobs:
   build:
     name: Build
-    uses: $/.github/workflows/action-build-node-action.yml
+    uses: $/.github/workflows/action-build.yml
     with:
       working-directory: test/node-action
       forbid-dist-changes: true

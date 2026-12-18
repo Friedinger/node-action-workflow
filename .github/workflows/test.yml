@@ -6,10 +6,10 @@ on:
 jobs:
   build:
     name: build
-    uses: $/.github/workflows/test-build-node-action.yml
+    uses: $/.github/workflows/test-build.yml
 
   release:
     name: release
-    uses: $/.github/workflows/test-release-node-action.yml
+    uses: $/.github/workflows/test-release.yml
     permissions:
       contents: write

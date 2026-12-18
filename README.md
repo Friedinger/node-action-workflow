@@ -4,11 +4,11 @@ Reusable GitHub Actions workflows for building, testing and releasing Node actio
 
 ## Workflows
 
-| Workflow                              | Purpose                                                                  |
-| ------------------------------------- | ------------------------------------------------------------------------ |
-| `action-build-node-action.yml`        | Installs, lints, tests and builds the action, then uploads `dist/`       |
-| `action-commit-node-action-build.yml` | Commits the uploaded `dist/` of the build                                |
-| `action-release-node-action.yml`      | Builds and commits the action with the release version, then releases it |
+| Workflow             | Purpose                                                                  |
+| -------------------- | ------------------------------------------------------------------------ |
+| `action-build.yml`   | Installs, lints, tests and builds the action, then uploads `dist/`       |
+| `action-commit.yml`  | Commits the uploaded `dist/` of the build                                |
+| `action-release.yml` | Builds and commits the action with the release version, then releases it |
 
 Only the tests of the action itself differ between repositories, so they stay in the calling workflow between the build and the commit.
 
@@ -17,7 +17,7 @@ Only the tests of the action itself differ between repositories, so they stay in
 ```yaml
 jobs:
   build:
-    uses: Friedinger/node-action-workflow/.github/workflows/action-build-node-action.yml@main
+    uses: Friedinger/node-action-workflow/.github/workflows/action-build.yml@main
 
   test:
     needs: build
@@ -33,14 +33,14 @@ jobs:
   commit-build:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: test
-    uses: Friedinger/node-action-workflow/.github/workflows/action-commit-node-action-build.yml@main
+    uses: Friedinger/node-action-workflow/.github/workflows/action-commit.yml@main
     permissions:
       contents: write
 
   release:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: test
-    uses: Friedinger/node-action-workflow/.github/workflows/action-release-node-action.yml@main
+    uses: Friedinger/node-action-workflow/.github/workflows/action-release.yml@main
     permissions:
       contents: write
     with:
@@ -58,7 +58,7 @@ All inputs are optional, except `version` of the release workflow.
 | commit   | `bot-app-id`          | none                     | GitHub App ID to commit with instead of the workflow token, needs `BOT_APP_PRIVATE_KEY` |
 | commit   | `commit-message`      | `📦 Update action build` | Message of the build commit, `[skip ci]` is appended if missing                         |
 
-The release workflow takes the inputs of [`action-release-node-action.yml`](https://github.com/Friedinger/release-workflow#inputs) of the release workflow repository: `tag-prefix`, `release-title`, `commit-message`, `draft`, `generate-release-notes`, `bot-app-id`, `commit-branch` and `allow-any-branch`.
+The release workflow takes `version` (required), `working-directory`, `tag-prefix`, `release-title`, `commit-message`, `draft`, `generate-release-notes`, `bot-app-id`, `commit-branch` and `allow-any-branch`. Their meaning is described in the [release workflow repository](https://github.com/Friedinger/release-workflow#inputs).
 
 ## License
 
