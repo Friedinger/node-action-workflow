@@ -1,0 +1,11 @@
+name: Enforce conventions
+
+on:
+  pull_request:
+    types: [opened]
+
+jobs:
+  run:
+    uses: Friedinger/configs/.github/workflows/action-conventions.yml@ad998a2cf4dea30096af38b33c2183321b818ae8 # v1.8.0
+    permissions:
+      pull-requests: write

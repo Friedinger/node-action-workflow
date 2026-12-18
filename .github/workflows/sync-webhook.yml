@@ -1,0 +1,18 @@
+name: Sync webhook
+
+on:
+  schedule:
+    - cron: "0 3 * * 0"
+  push:
+    branches: [main]
+    paths: [.github/workflows/sync-webhook.yml]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  run:
+    uses: Friedinger/configs/.github/workflows/action-sync-webhook.yml@ad998a2cf4dea30096af38b33c2183321b818ae8 # v1.8.0
+    secrets:
+      WEBHOOK_TOKEN: ${{ secrets.WEBHOOK_TOKEN }}
+      WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
