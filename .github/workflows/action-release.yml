@@ -72,7 +72,7 @@ jobs:
     steps:
       - name: Prepare release
         id: release
-        uses: Friedinger/release-workflow/actions/prepare-release@15c535947c4ead9a7cf593ed048385c4c797496e # v2.0.0
+        uses: Friedinger/release-workflow/actions/prepare-release@f409ee2b45968f91d5d9e83357338ca3b22278a7 # v2.1.0
         with:
           version: ${{ inputs.version }}
           allow-any-branch: ${{ inputs.allow-any-branch }}
@@ -116,7 +116,7 @@ jobs:
 
       - name: Resolve commit message
         id: commit-message
-        uses: Friedinger/release-workflow/actions/resolve-template@15c535947c4ead9a7cf593ed048385c4c797496e # v2.0.0
+        uses: Friedinger/release-workflow/actions/resolve-template@f409ee2b45968f91d5d9e83357338ca3b22278a7 # v2.1.0
         with:
           template: ${{ inputs.commit-message }}
           default: "🔖 Release v{version}"
@@ -137,7 +137,7 @@ jobs:
   release:
     name: Release
     needs: build
-    uses: Friedinger/release-workflow/.github/workflows/action-release.yml@15c535947c4ead9a7cf593ed048385c4c797496e # v2.0.0
+    uses: Friedinger/release-workflow/.github/workflows/action-release.yml@f409ee2b45968f91d5d9e83357338ca3b22278a7 # v2.1.0
     permissions:
       contents: write
     with:
