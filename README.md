@@ -17,14 +17,14 @@ Only the tests of the action itself differ between repositories, so they stay in
 ```yaml
 jobs:
   build:
-    uses: Friedinger/node-action-workflow/.github/workflows/action-build.yml@main
+    uses: Friedinger/node-action-workflow/.github/workflows/action-build.yml@2d53607f09cd5b26a548a7a7a09ffca7328e1c09 # v1.0.0
 
   test:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: action-dist
           path: dist
@@ -33,14 +33,14 @@ jobs:
   commit-build:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: test
-    uses: Friedinger/node-action-workflow/.github/workflows/action-commit.yml@main
+    uses: Friedinger/node-action-workflow/.github/workflows/action-commit.yml@2d53607f09cd5b26a548a7a7a09ffca7328e1c09 # v1.0.0
     permissions:
       contents: write
 
   release:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: test
-    uses: Friedinger/node-action-workflow/.github/workflows/action-release.yml@main
+    uses: Friedinger/node-action-workflow/.github/workflows/action-release.yml@2d53607f09cd5b26a548a7a7a09ffca7328e1c09 # v1.0.0
     permissions:
       contents: write
     with:
