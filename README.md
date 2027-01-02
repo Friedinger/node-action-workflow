@@ -1,5 +1,10 @@
 # Node Action Workflow
 
+[![Release](https://img.shields.io/github/v/release/Friedinger/node-action-workflow?style=flat-square&color=blue)](https://github.com/Friedinger/node-action-workflow/releases)
+[![Build Status](https://img.shields.io/github/actions/workflow/status/Friedinger/node-action-workflow/check-release.yml?style=flat-square&label=Check%20and%20Release&color=lime)](https://github.com/Friedinger/node-action-workflow/actions/workflows/check-release.yml)
+[![Last Commit](https://img.shields.io/github/last-commit/Friedinger/node-action-workflow?style=flat-square&color=orange)](https://github.com/Friedinger/node-action-workflow/commits/main)
+[![License: MIT](https://img.shields.io/github/license/Friedinger/node-action-workflow?style=flat-square&color=yellow)](LICENSE)
+
 Reusable GitHub Actions workflows for building, testing and releasing Node actions that commit their built `dist/` directory.
 
 ## Workflows
@@ -62,4 +67,4 @@ The release workflow takes `version` (required), `working-directory`, `tag-prefi
 
 ## License
 
-This repository is licensed under the [MIT License](LICENSE).
+This project is licensed under the [MIT License](LICENSE).
